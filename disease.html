@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Disease Prediction - AgriConnect</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>🌾 AgriConnect Hub</h1>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="marketplace.html">Digital Marketplace</a>
+            <a href="disease.html" class="active">Crop Doctor</a>
+            <a href="support.html">Nagarpalika Support</a>
+            <a href="community.html">Community</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="form-card" style="max-width: 600px; margin: 0 auto;">
+            <h2 style="color: var(--agri-dark); margin-top:0;">🔬 AI Crop Doctor & Disease Scanner</h2>
+            <p style="color: var(--text-muted); font-size:0.95rem;">Upload a clear leaf image to diagnose crop diseases and get instant organic remedies.</p>
+            <form id="diseaseForm">
+                <div class="form-group"><label>Farmer Name</label><input type="text" id="farmer_name" required></div>
+                <div class="form-group"><label>Crop Name</label><input type="text" id="crop_name" required placeholder="e.g., Tomato, Wheat, Potato"></div>
+                <div class="form-group"><label>Upload Leaf / Plant Photo</label><input type="file" id="image" accept="image/*" required></div>
+                <button type="submit" class="btn">Run Diagnosis Scan</button>
+            </form>
+
+            <div id="resultBox" class="result-box" style="display: none;">
+                <h3 style="margin: 0 0 10px 0; color: var(--agri-dark);">🌿 Diagnosis Result</h3>
+                <p style="margin: 4px 0;"><strong>Detected Condition:</strong> <span id="resDisease" style="color:#c2410c; font-weight:bold;"></span></p>
+                <p style="margin: 4px 0;"><strong>Recommended Remedy:</strong> <span id="resRemedy" style="color:#15803d;"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('diseaseForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData();
+            formData.append('farmer_name', document.getElementById('farmer_name').value);
+            formData.append('crop_name', document.getElementById('crop_name').value);
+            formData.append('image', document.getElementById('image').files[0]);
+
+            const res = await fetch('/api/disease-scan', { method: 'POST', body: formData });
+            const data = await res.json();
+            if (data.success) {
+                document.getElementById('resDisease').textContent = data.diagnosis;
+                document.getElementById('resRemedy').textContent = data.remedy;
+                document.getElementById('resultBox').style.display = 'block';
+            } else {
+                alert('Error analyzing image.');
+            }
+        });
+    </script>
+</body>
+</html>

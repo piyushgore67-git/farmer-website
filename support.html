@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nagarpalika Support - AgriConnect</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>🌾 AgriConnect Hub</h1>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="marketplace.html">Digital Marketplace</a>
+            <a href="disease.html">Crop Doctor</a>
+            <a href="support.html" class="active">Nagarpalika Support</a>
+            <a href="community.html">Community</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="form-card" style="max-width: 650px; margin: 0 auto;">
+            <h2 style="color: var(--agri-dark); margin-top:0;">🏛️ Nagarpalika & Panchayat Support Portal</h2>
+            <p style="color: var(--text-muted);">Submit applications for rural subsidies, irrigation projects, or crop insurance assistance.</p>
+            <form id="supportForm">
+                <div class="form-group"><label>Applicant Name</label><input type="text" id="applicant_name" required></div>
+                <div class="form-group">
+                    <label>Scheme / Category</label>
+                    <select id="scheme_type">
+                        <option value="Agricultural Subsidy & Grants">Agricultural Subsidy & Grants</option>
+                        <option value="Irrigation & Water Supply Support">Irrigation & Water Supply Support</option>
+                        <option value="Crop Insurance Claim (Fasal Bima)">Crop Insurance Claim</option>
+                        <option value="Rural Infrastructure Grievance">Rural Infrastructure Grievance</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Village / District Name</label><input type="text" id="village" required></div>
+                <div class="form-group"><label>Description / Details</label><textarea id="description" rows="3" required></textarea></div>
+                <button type="submit" class="btn">Submit Request to Authority</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('supportForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const body = {
+                applicant_name: document.getElementById('applicant_name').value,
+                scheme_type: document.getElementById('scheme_type').value,
+                village: document.getElementById('village').value,
+                description: document.getElementById('description').value
+            };
+            const res = await fetch('/api/support', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            const data = await res.json();
+            if (data.success) {
+                alert('Support request successfully sent to Panchayat / Nagarpalika desk!');
+                document.getElementById('supportForm').reset();
+            } else { alert('Error submitting request.'); }
+        });
+    </script>
+</body>
+</html>

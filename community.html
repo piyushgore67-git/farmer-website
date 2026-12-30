@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Community - AgriConnect</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>🌾 AgriConnect Hub</h1>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="marketplace.html">Digital Marketplace</a>
+            <a href="disease.html">Crop Doctor</a>
+            <a href="support.html">Nagarpalika Support</a>
+            <a href="community.html" class="active">Community</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="form-card">
+            <h2 style="color: var(--agri-dark); margin-top:0;">💬 Farmer Community Forum</h2>
+            <form id="communityForm">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group"><label>Your Name</label><input type="text" id="author_name" required></div>
+                    <div class="form-group"><label>Topic / Question</label><input type="text" id="topic" required placeholder="e.g., Best organic pesticide for onions"></div>
+                </div>
+                <div class="form-group"><label>Message</label><textarea id="message" rows="2" required></textarea></div>
+                <button type="submit" class="btn">Post to Forum</button>
+            </form>
+        </div>
+
+        <h3 style="color: var(--agri-dark); margin-top: 40px;">📢 Recent Discussions</h3>
+        <div id="postsList"><p>Loading discussions...</p></div>
+    </div>
+
+    <script>
+        document.getElementById('communityForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const body = {
+                author_name: document.getElementById('author_name').value,
+                topic: document.getElementById('topic').value,
+                message: document.getElementById('message').value
+            };
+            const res = await fetch('/api/community', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            const data = await res.json();
+            if (data.success) {
+                alert('Posted to community!');
+                document.getElementById('communityForm').reset();
+                loadCommunity();
+            } else { alert('Error posting.'); }
+        });
+
+        async function loadCommunity() {
+            try {
+                const res = await fetch('/api/community');
+                const posts = await res.json();
+                const container = document.getElementById('postsList');
+                if (posts.length === 0) {
+                    container.innerHTML = '<p style="color:var(--text-muted);">No posts yet.</p>';
+                    return;
+                }
+                container.innerHTML = posts.map(p => `
+                    <div class="form-card" style="margin-bottom: 16px; padding: 20px;">
+                        <h4 style="margin: 0 0 6px 0; color: var(--agri-dark); font-size: 1.1rem;">${p.topic}</h4>
+                        <p style="margin: 0 0 10px 0; color: var(--text-main); font-size: 0.95rem;">${p.message}</p>
+                        <small style="color: var(--text-muted);">Posted by <strong>${p.author_name}</strong> on ${new Date(p.created_at).toLocaleDateString()}</small>
+                    </div>
+                `).join('');
+            } catch (err) { console.error(err); }
+        }
+        loadCommunity();
+    </script>
+</body>
+</html>
